@@ -3,6 +3,7 @@ import FloatBall from "./lib/components/float-ball/FloatBall.svelte";
 import { mount } from "svelte";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { logger, type LogLevel } from "./lib/utils/logger.js";
+import { installZhCN } from "./lib/zhCN.js";
 
 logger.setIpcReady();
 void invoke<LogLevel>("get_log_level")
@@ -87,5 +88,6 @@ window.addEventListener("resize", lockViewportScrolling);
 window.addEventListener("scroll", () => window.scrollTo(0, 0), { passive: true });
 
 const app = mount(FloatBall, { target: document.getElementById("float-ball")! });
+installZhCN();
 
 export default app;
