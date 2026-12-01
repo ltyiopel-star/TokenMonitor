@@ -273,8 +273,8 @@ pub fn run() {
             usage::claude_otel::spawn();
 
             // Build tray menu (right-click on macOS/Windows, any click on Linux).
-            let show = MenuItemBuilder::with_id("show", "Show TokenMonitor").build(app)?;
-            let quit = MenuItemBuilder::with_id("quit", "Quit TokenMonitor").build(app)?;
+            let show = MenuItemBuilder::with_id("show", "显示 TokenMonitor").build(app)?;
+            let quit = MenuItemBuilder::with_id("quit", "退出 TokenMonitor").build(app)?;
             let menu = MenuBuilder::new(app)
                 .item(&show)
                 .separator()
