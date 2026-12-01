@@ -1,0 +1,64 @@
+name: Build Windows (zh-CN)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'src-tauri/**'
+      - '.github/workflows/build-windows-zh.yml'
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.12.0
+
+      - name: Cache node_modules
+        uses: actions/cache@v5
+        with:
+          path: node_modules
+          key: node-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "src-tauri -> target"
+
+      - name: Install Node deps
+        run: npm ci
+
+      - name: Run frontend tests
+        run: npm test
+
+      - name: Build Windows installer
+        run: npm run build:installers -- --platform windows --ci
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: installers-windows-zh
+          path: outputs/windows/
+
+      - name: Publish Chinese Windows release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.22.0-zh
+          name: "TokenMonitor v0.22.0 (简体中文版)"
+          body: "TokenMonitor v0.22.0 Windows x64 简体中文汉化版（由 GitHub Actions 自动编译）"
+          draft: false
+          files: |
+            outputs/windows/*
